@@ -169,13 +169,3 @@ bool bits_is_negative(const s21_decimal num) {
 bool bits_is_same_sign(const s21_decimal first_num, const s21_decimal second_num) {
     return bits_get_sign(first_num) == bits_get_sign(second_num);
 }
-
-
-
-
-
-
-
-
-
-
