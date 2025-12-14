@@ -12,6 +12,8 @@
 #define BITS_BASE_UNIT_32 0x100000000ULL
 #define BITS_MASK_8 0xFFU
 #define BITS_MASK_1 1
+#define MAX_INT 4294967295
+#define DIV_MASK 0x7FFFFFFF
 
 typedef enum {
     ADD,
