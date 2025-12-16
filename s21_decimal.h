@@ -2,7 +2,7 @@
 #define S21_DECIMAL_H
 
 typedef struct {
-    int bits[4];
+  int bits[4];
 } s21_decimal;
 
 int s21_add(s21_decimal first, s21_decimal second, s21_decimal *result);
