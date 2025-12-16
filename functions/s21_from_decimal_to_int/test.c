@@ -14,7 +14,7 @@ s21_decimal create_decimal(const uint32_t *mantissa, int exponent, int sign) {
   return d;
 }
 
-// 1. Положительное число: 25.6 -> 25
+// 25.6 -> 25
 START_TEST(test_positive_integer) {
   int dst;
   const uint32_t man[3] = {256, 0, 0};
@@ -25,7 +25,7 @@ START_TEST(test_positive_integer) {
 }
 END_TEST
 
-// 2. Отрицательное число: -25.6 -> -25
+//-25.6 -> -25
 START_TEST(test_negative_integer) {
   int dst;
   const uint32_t man[3] = {256, 0, 0};
@@ -36,7 +36,7 @@ START_TEST(test_negative_integer) {
 }
 END_TEST
 
-// 3. Переполнение положительное: INT_MAX + 1
+// INT_MAX + 1
 START_TEST(test_overflow_pos) {
   int dst;
   // 2147483648
@@ -47,7 +47,7 @@ START_TEST(test_overflow_pos) {
 }
 END_TEST
 
-// 4. Переполнение отрицательное: -(INT_MIN + 1) -> -2147483649
+// -(INT_MIN + 1) -> -2147483649
 START_TEST(test_overflow_neg) {
   int dst;
   // 2147483649
@@ -58,8 +58,7 @@ START_TEST(test_overflow_neg) {
 }
 END_TEST
 
-// 5. Граничный случай: INT_MIN (-2147483648)
-// Это число влезает в int, хотя по модулю оно равно 2147483648 (как unsigned)
+// INT_MIN (-2147483648)
 START_TEST(test_int_min) {
   int dst;
   const uint32_t man[3] = {2147483648U, 0, 0};
@@ -70,7 +69,7 @@ START_TEST(test_int_min) {
 }
 END_TEST
 
-// 6. Null pointer check
+// Null ptr
 START_TEST(test_null_ptr) {
   s21_decimal src = {0};
   int error = s21_from_decimal_to_int(src, NULL);
