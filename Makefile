@@ -1,16 +1,31 @@
+CC = gcc
 CFLAGS = -std=c11 -Wall -Wextra -Werror
-LDFLAGS = -lcheck -lm -lpthread -lsubunit
+LDFLAGS = -lcheck -lm -lpthread
+
+OS := $(shell uname -s)
+
+ifeq ($(OS),Darwin)
+	ifneq ($(wildcard /opt/homebrew/include/*),)
+		CFLAGS += -I/opt/homebrew/include
+		LDFLAGS += -L/opt/homebrew/lib
+	else
+		CFLAGS += -I/usr/local/include
+		LDFLAGS += -L/usr/local/lib
+	endif
+else ifeq ($(OS),Linux)
+	LDFLAGS += -lsubunit -lrt
+endif
+
 LIB = s21_decimal.a
 
-.PHONY: all clean test gcov_build gcov_report format_check leaks
+.PHONY: all clean test gcov_report style clang
 
-TEST_SRC = $(wildcard functions/*/*_test.c) tests.c
+TEST_SRC = $(wildcard functions/*/test.c) tests.c
 UTILS_SRC = $(wildcard utils/decimal/*.c utils/bits/*.c)
-ALL_SRC = $(wildcard functions/*/*.c) $(UTILS_SRC)
-SRC = $(filter-out $(TEST_SRC), $(ALL_SRC))
-HEADERS = $(wildcard *.h) $(wildcard utils/*/*.h)
+LIB_SRC = $(wildcard functions/*/*.c) $(UTILS_SRC)
+LIB_SRC := $(filter-out %test.c, $(LIB_SRC))
 
-OBJ = $(SRC:.c=.o)
+OBJ = $(LIB_SRC:.c=.o)
 TEST_OBJ = $(TEST_SRC:.c=.o)
 
 all: $(LIB)
@@ -18,30 +33,30 @@ all: $(LIB)
 $(LIB): $(OBJ)
 	ar rcs $(LIB) $(OBJ)
 
-%.o: %.c $(HEADERS)
-	gcc $(CFLAGS) -c $< -o $@
-
-clean:
-	rm -rf $(OBJ) $(TEST_OBJ) $(LIB) test_runner gcov_runner *.gcda *.gcno report/ functions/*/*.gcda functions/*/*.gcno utils/*/*.gcda utils/*/*.gcno
+%.o: %.c
+	$(CC) $(CFLAGS) -c $< -o $@
 
 test: $(LIB) $(TEST_OBJ)
-	gcc $(TEST_OBJ) $(LIB) -o test_runner $(LDFLAGS)
+	$(CC) $(TEST_OBJ) $(LIB) -o test_runner $(LDFLAGS)
 	./test_runner
 
-leaks: test
-	./leaks_test.sh
+gcov_report: CFLAGS += --coverage
+gcov_report: LDFLAGS += --coverage
+gcov_report: clean test
+	rm -rf report
+	mkdir -p report
+	gcovr -r . \
+	--html --html-details -o report/index.html \
+	--filter 'functions/' \
+	--filter 'utils/decimal/' \
+	--exclude '.*/test.c'
+	@echo "Report generated in report/index.html"
+
+clean:
+	rm -rf $(OBJ) $(TEST_OBJ) $(LIB) test_runner *.gcda *.gcno *.info ./**/**/*.gcda ./**/**/*.gcno ./**/**/*.info report test_runner
 
 style:
-	clang-format -n functions/*/*.c utils/*/*.c *.c *.h
+	clang-format -n functions/*/*.c utils/*/*.c functions/*/*.h utils/*/*.h *.c *.h
 
-gcov_build: CFLAGS += --coverage
-gcov_build: LDFLAGS += --coverage
-gcov_build: $(LIB) $(TEST_OBJ)
-	gcc $(TEST_OBJ) $(LIB) -o gcov_runner $(LDFLAGS)
-
-gcov: gcov_build
-	./gcov_runner
-	rm -rf report
-	mkdir report
-	gcovr -r . --filter 'functions/' --exclude 'functions/.*_test\.c' --html --html-details -o report/coverage_report.html
-	@echo "report: coverage_report.html"
+clang:
+	clang-format -i functions/*/*.c utils/*/*.c functions/*/*.h utils/*/*.h *.c *.h
