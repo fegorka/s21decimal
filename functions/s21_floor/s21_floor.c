@@ -5,7 +5,7 @@ int s21_floor(s21_decimal value, s21_decimal *result) {
     int err = 0;
     int exp = bits_get_exponent(value);
     bits_copy(value, result);
-    int round;
+    int round = 0;
     for (int i = 0; i < exp; i++) {
         round = bits_divide_ten(result);
     }

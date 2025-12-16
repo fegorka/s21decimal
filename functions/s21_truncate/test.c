@@ -3,8 +3,8 @@
 #include "../../utils/bits/bits.h"
 
 START_TEST(truncate_integer) {
-    s21_decimal a, res;
-    bits_set(&a, 123, 0, 0, 0);
+    s21_decimal a = {{123, 0, 0, 0}};
+    s21_decimal res = {{0, 0, 0, 0}};
 
     int err = s21_truncate(a, &res);
 
@@ -15,8 +15,9 @@ START_TEST(truncate_integer) {
 END_TEST
 
 START_TEST(truncate_fraction) {
-    s21_decimal a, res;
-    bits_set(&a, 1234, 0, 0, 131072); // 12.34
+    s21_decimal a = {{1234, 0, 0, 0}};
+    bits_set_exponent(&a, 2);
+    s21_decimal res = {{0, 0, 0, 0}};
 
     int err = s21_truncate(a, &res);
 
@@ -27,8 +28,10 @@ START_TEST(truncate_fraction) {
 END_TEST
 
 START_TEST(truncate_negative) {
-    s21_decimal a, res;
-    bits_set(&a, 9876, 0, 0, 0x80020000); // -98.76
+    s21_decimal a = {{9876, 0, 0, 0}};
+    bits_set_exponent(&a, 2);
+    bits_set_sign(&a, 1);
+    s21_decimal res = {{0, 0, 0, 0}};
 
     int err = s21_truncate(a, &res);
 
@@ -39,8 +42,8 @@ START_TEST(truncate_negative) {
 END_TEST
 
 START_TEST(truncate_zero) {
-    s21_decimal a, res;
-    bits_set(&a, 0, 0, 0, 0);
+    s21_decimal a = {{0, 0, 0, 0}};
+    s21_decimal res = {{0, 0, 0, 0}};
 
     int err = s21_truncate(a, &res);
 
@@ -50,8 +53,9 @@ START_TEST(truncate_zero) {
 END_TEST
 
 START_TEST(truncate_big_exp) {
-    s21_decimal a, res;
-    bits_set(&a, 123456, 0, 0, 196608); // exp = 3
+    s21_decimal a = {{123456, 0, 0, 0}};
+    bits_set_exponent(&a, 3);
+    s21_decimal res = {{0, 0, 0, 0}};
 
     int err = s21_truncate(a, &res);
 
@@ -61,7 +65,7 @@ START_TEST(truncate_big_exp) {
 }
 END_TEST
 
-Suite *truncate_suite(void) {
+Suite *s21_truncate_suite(void) {
     Suite *s = suite_create("s21_truncate");
     TCase *tc = tcase_create("truncate_core");
 

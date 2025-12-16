@@ -6,7 +6,7 @@ int s21_mul(s21_decimal value_1, s21_decimal value_2, s21_decimal *result) {
     int exp = bits_get_exponent(value_1) + bits_get_exponent(value_2); 
     int sign = bits_get_sign(value_1) ^ bits_get_sign(value_2);
     uint64_t remainder = 0;
-    uint64_t res[4] = {0, 0, 0, 0};
+    uint64_t res[5] = {0, 0, 0, 0, 0};
     for (int i = 0; i <= 2; i++) {
         for (int j = 0; j <= 2; j++){
             int k = i + j;
@@ -49,18 +49,18 @@ int s21_mul(s21_decimal value_1, s21_decimal value_2, s21_decimal *result) {
         res[i] = qout;
     }
     } 
-    while (res[0] % 10 == 0 && exp > 0 && (res[0] | res[1] | res[2]) != 0){
-        exp--;
-        uint64_t remainder_2 = 0;
-        for (int i = 2; i >= 0; i--) {
-            uint64_t current = (unsigned int)res[i];
-            uint64_t full = current + (remainder_2 << 32);
-            uint64_t quotient = full / 10;
-            remainder = full % 10;
-            res[i] = (int)quotient;
-        }
-    } 
-    if ((remainder > 0) || res[3] > 0) {
+    // while (res[0] % 10 == 0 && exp > 0 && (res[0] | res[1] | res[2]) != 0){
+    //     exp--;
+    //     uint64_t remainder_2 = 0;
+    //     for (int i = 2; i >= 0; i--) {
+    //         uint64_t current = (unsigned int)res[i];
+    //         uint64_t full = current + (remainder_2 << 32);
+    //         uint64_t quotient = full / 10;
+    //         remainder_2 = full % 10;
+    //         res[i] = (int)quotient;
+    //     }
+    // } 
+    if (res[3] > 0 || res[4] > 0) {
         err = 1;
     }
     if (!err && (res[0] | res[1] | res[2]) != 0 ){

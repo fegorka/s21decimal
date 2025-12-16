@@ -58,20 +58,48 @@ int s21_div(s21_decimal value_1, s21_decimal value_2, s21_decimal *result) {
             }
         }
     }
-    if (!err && R.bits[0] == 0 && R.bits[1] == 0 && R.bits[2] == 0 && (N.bits[0] | N.bits[1] | N.bits[2]) != 0) {
-        err = 2;
-    } 
     if (exp == 29 && !err) {
         exp--;
-        s21_decimal T;
-        bits_copy(R, &T);
-        s21_floor(T, &R);
+        int k = 0;
+        while(s21_is_less(D, N) || s21_is_equal(D, N)) {
+            k++;
+            s21_decimal T;
+            s21_sub(N, D, &T);
+            bits_copy(T, &N);
+        } 
+        if(k){
+
+            uint64_t temp = (uint64_t)R.bits[0] * 10 + k;
+            R.bits[0] = (uint32_t)temp;
+            uint64_t carry = temp >> 32;
+
+            temp = (uint64_t)R.bits[1] * 10 + carry;
+            R.bits[1] = (uint32_t)temp;
+            carry = temp >> 32;
+
+            temp = (uint64_t)R.bits[2] * 10 + carry;
+            R.bits[2] = (uint32_t)temp;
+            carry = temp >> 32;
+
+            if (carry != 0) {
+                err = 1;
+            }
+        }
+        if (!err){
+            s21_decimal T;
+            bits_copy(R, &T);
+            bits_set_exponent(&T, 1);
+            s21_round(T, &R);
+        }
     } else if (exp < 0 && !err) {
         while (exp < 0){
             bits_multiply_ten(&R);
             exp++;
         }
     }
+    if (!err && R.bits[0] == 0 && R.bits[1] == 0 && R.bits[2] == 0 && (N.bits[0] | N.bits[1] | N.bits[2]) != 0) {
+        err = 2;
+    } 
     if (!err) {
         bits_copy(R, result);
         bits_set_exponent(result, exp);

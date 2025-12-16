@@ -3,8 +3,8 @@
 #include "../../utils/bits/bits.h"
 
 START_TEST(negate_positive) {
-    s21_decimal a, res;
-    bits_set(&a, 123, 0, 0, 0);
+    s21_decimal a = {{123, 0, 0, 0}};
+    s21_decimal res = {{0, 0, 0, 0}};
 
     int err = s21_negate(a, &res);
 
@@ -15,8 +15,9 @@ START_TEST(negate_positive) {
 END_TEST
 
 START_TEST(negate_negative) {
-    s21_decimal a, res;
-    bits_set(&a, 123, 0, 0, 0x80000000);
+    s21_decimal a = {{123, 0, 0, 0}};
+    bits_set_sign(&a, 1);
+    s21_decimal res = {{0, 0, 0, 0}};
 
     int err = s21_negate(a, &res);
 
@@ -27,8 +28,8 @@ START_TEST(negate_negative) {
 END_TEST
 
 START_TEST(negate_zero) {
-    s21_decimal a, res;
-    bits_set(&a, 0, 0, 0, 0);
+    s21_decimal a = {{0, 0, 0, 0}};
+    s21_decimal res = {{0, 0, 0, 0}};
 
     int err = s21_negate(a, &res);
 
@@ -39,8 +40,9 @@ START_TEST(negate_zero) {
 END_TEST
 
 START_TEST(negate_fraction) {
-    s21_decimal a, res;
-    bits_set(&a, 12345, 0, 0, 196608); // 0.12345
+    s21_decimal a = {{12345, 0, 0, 0}};
+    bits_set_exponent(&a, 3);
+    s21_decimal res = {{0, 0, 0, 0}};
 
     int err = s21_negate(a, &res);
 
@@ -51,7 +53,7 @@ START_TEST(negate_fraction) {
 }
 END_TEST
 
-Suite *negate_suite(void) {
+Suite *s21_negate_suite(void) {
     Suite *s = suite_create("s21_negate");
     TCase *tc = tcase_create("negate_core");
 

@@ -3,9 +3,9 @@
 #include "../../utils/bits/bits.h"
 
 START_TEST(mul_simple_ints) {
-    s21_decimal a, b, res;
-    bits_set(&a, 10, 0, 0, 0);
-    bits_set(&b, 5, 0, 0, 0);
+    s21_decimal a = {{10, 0, 0, 0}};
+    s21_decimal b = {{5, 0, 0, 0}};
+    s21_decimal res = {{0, 0, 0, 0}};
 
     int err = s21_mul(a, b, &res);
 
@@ -17,9 +17,9 @@ START_TEST(mul_simple_ints) {
 END_TEST
 
 START_TEST(mul_by_zero) {
-    s21_decimal a, b, res;
-    bits_set(&a, 12345, 0, 0, 0);
-    bits_set(&b, 0, 0, 0, 0);
+    s21_decimal a = {{12345, 0, 0, 0}};
+    s21_decimal b = {{0, 0, 0, 0}};
+    s21_decimal res = {{0, 0, 0, 0}};
 
     int err = s21_mul(a, b, &res);
 
@@ -29,35 +29,39 @@ START_TEST(mul_by_zero) {
 END_TEST
 
 START_TEST(mul_fraction) {
-    s21_decimal a, b, res;
-    bits_set(&a, 15, 0, 0, 65536); // 0.15
-    bits_set(&b, 2, 0, 0, 0);     // 2
+    s21_decimal a = {{15, 0, 0, 0}}; 
+    bits_set_exponent(&a, 1); // 1.5
+    s21_decimal b = {{2, 0, 0, 0}};
+    s21_decimal res = {{0, 0, 0, 0}};
 
     int err = s21_mul(a, b, &res);
 
     ck_assert_int_eq(err, 0);
     ck_assert_int_eq(res.bits[0], 30);
-    ck_assert_int_eq(bits_get_exponent(res), 2);
+    ck_assert_int_eq(bits_get_exponent(res), 1);
 }
 END_TEST
 
 START_TEST(mul_two_fractions) {
-    s21_decimal a, b, res;
-    bits_set(&a, 125, 0, 0, 131072); // 1.25
-    bits_set(&b, 16, 0, 0, 65536);   // 0.16
+    s21_decimal a = {{125, 0, 0, 0}};
+    bits_set_exponent(&a, 2);
+    s21_decimal b = {{16, 0, 0, 0}};
+    bits_set_exponent(&b, 2);
+    s21_decimal res = {{0, 0, 0, 0}};
 
     int err = s21_mul(a, b, &res);
 
     ck_assert_int_eq(err, 0);
-    ck_assert_int_eq(res.bits[0], 200);
-    ck_assert_int_eq(bits_get_exponent(res), 2);
+    ck_assert_int_eq(res.bits[0], 2000);
+    ck_assert_int_eq(bits_get_exponent(res), 4);
 }
 END_TEST
 
 START_TEST(mul_signs) {
-    s21_decimal a, b, res;
-    bits_set(&a, 123, 0, 0, 0);
-    bits_set(&b, 5, 0, 0, 0x80000000);
+    s21_decimal a = {{123, 0, 0, 0}};
+    s21_decimal b = {{5, 0, 0, 0}};
+    bits_set_sign(&b, 1);
+    s21_decimal res = {{0, 0, 0, 0}};
 
     int err = s21_mul(a, b, &res);
 
@@ -68,9 +72,9 @@ START_TEST(mul_signs) {
 END_TEST
 
 START_TEST(mul_overflow) {
-    s21_decimal a, b, res;
-    bits_set(&a, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0);
-    bits_set(&b, 2, 0, 0, 0);
+    s21_decimal a = {{0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0}};
+    s21_decimal b = {{2, 0, 0, 0}};
+    s21_decimal res = {{0, 0, 0, 0}};
 
     int err = s21_mul(a, b, &res);
 
@@ -78,7 +82,29 @@ START_TEST(mul_overflow) {
 }
 END_TEST
 
-Suite *mul_suite(void) {
+START_TEST(mul_exp_over_28_scale_down) {
+    s21_decimal a = {{1000000, 0, 0, 0}};
+    s21_decimal b = {{1000000, 0, 0, 0}};
+
+    bits_set_exponent(&a, 20);
+    bits_set_exponent(&b, 20);
+
+    s21_decimal res = {{0, 0, 0, 0}};
+
+    int err = s21_mul(a, b, &res);
+
+    ck_assert_int_eq(err, 0);
+
+    ck_assert_int_eq(res.bits[0], 1);
+    ck_assert_int_eq(res.bits[1], 0);
+    ck_assert_int_eq(res.bits[2], 0);
+
+    ck_assert_int_eq(bits_get_exponent(res), 28);
+    ck_assert_int_eq(bits_get_sign(res), 0);
+}
+END_TEST
+
+Suite *s21_mul_suite(void) {
     Suite *s = suite_create("s21_mul");
     TCase *tc = tcase_create("mul_core");
 
@@ -88,6 +114,7 @@ Suite *mul_suite(void) {
     tcase_add_test(tc, mul_two_fractions);
     tcase_add_test(tc, mul_signs);
     tcase_add_test(tc, mul_overflow);
+    tcase_add_test(tc, mul_exp_over_28_scale_down);
 
     suite_add_tcase(s, tc);
     return s;
