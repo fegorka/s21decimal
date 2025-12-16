@@ -18,7 +18,7 @@ endif
 
 LIB = s21_decimal.a
 
-.PHONY: all clean test gcov_report style clang
+.PHONY: all clean test gcov_report style clang rebuild
 
 TEST_SRC = $(wildcard functions/*/test.c) tests.c
 UTILS_SRC = $(wildcard utils/decimal/*.c utils/bits/*.c)
@@ -52,8 +52,13 @@ gcov_report: clean test
 	--exclude '.*/test.c'
 	@echo "Report generated in report/index.html"
 
+rebuild: clean all
+
 clean:
-	rm -rf $(OBJ) $(TEST_OBJ) $(LIB) test_runner *.gcda *.gcno *.info ./**/**/*.gcda ./**/**/*.gcno ./**/**/*.info report test_runner
+	rm -rf $(OBJ) $(TEST_OBJ) $(LIB) test_runner
+	rm -rf *.gcda *.gcno *.info
+	rm -rf ./**/**/*.gcda ./**/**/*.gcno ./**/**/*.info
+	rm -rf report
 
 style:
 	clang-format -n functions/*/*.c utils/*/*.c functions/*/*.h utils/*/*.h *.c *.h
