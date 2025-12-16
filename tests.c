@@ -1,14 +1,25 @@
 #include "tests.h"
-#include "check.h"
 
 int main(void) {
-    SRunner *sr = srunner_create(decimal_to_int_s());
-    //srunner_add_suite(sr, int_to_decimal_s());
-   // srunner_add_suite(sr, decimal_to_float_s());
-   // srunner_add_suite(sr, decimal_to_int_s());
+  int failed = 0;
+  Suite *s21_decimal_suite[] = {s21_add_suite(),
+                                s21_sub_suite(),
+                                s21_is_equal_suite(),
+                                s21_is_not_equal_suite(),
+                                s21_is_less_suite(),
+                                s21_is_less_or_equal_suite(),
+                                s21_is_greater_suite(),
+                                s21_is_greater_or_equal_suite(),
+                                decimal_to_int_s(),  // Твой тест конвертера
+                                NULL};
 
+  for (int i = 0; s21_decimal_suite[i] != NULL; i++) {
+    SRunner *sr = srunner_create(s21_decimal_suite[i]);
+    srunner_set_fork_status(sr, CK_NOFORK);
     srunner_run_all(sr, CK_NORMAL);
-    int number_failed = srunner_ntests_failed(sr);
+    failed += srunner_ntests_failed(sr);
     srunner_free(sr);
-    return (number_failed == 0) ? 0 : 1; 
+  }
+
+  return (failed == 0) ? 0 : 1;
 }
