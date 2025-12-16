@@ -2,8 +2,17 @@
 #define TESTS_H
 #include <check.h>
 
-//extern Suite* decimal_to_int_s();
-//extern Suite* int_to_decimal_s();
-//extern Suite* decimal_to_float_s();
-//extern Suite* float_to_decimal_s();
+#include "s21_decimal.h"
+
+Suite *s21_add_suite(void);
+Suite *s21_sub_suite(void);
+Suite *s21_is_equal_suite(void);
+Suite *s21_is_not_equal_suite(void);
+Suite *s21_is_less_suite(void);
+Suite *s21_is_less_or_equal_suite(void);
+Suite *s21_is_greater_suite(void);
+Suite *s21_is_greater_or_equal_suite(void);
+
+extern Suite *decimal_to_int_s(void);
+
 #endif
