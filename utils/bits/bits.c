@@ -113,7 +113,7 @@ bool bits_max_of_mantissas(const s21_decimal first, const s21_decimal second,
 
   if (is_found_diff && first_is_larger) *res = first;
   if (is_found_diff && !first_is_larger) *res = second;
-  if(!is_found_diff) *res = first;
+  if (!is_found_diff) *res = first;
 
   return !is_found_diff;
 }
