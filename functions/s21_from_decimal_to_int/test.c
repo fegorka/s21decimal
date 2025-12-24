@@ -5,14 +5,7 @@
 #include "../../s21_decimal.h"
 #include "../../tests.h"
 #include "../../utils/bits/bits.h"
-
-s21_decimal create_decimal(const uint32_t *mantissa, int exponent, int sign) {
-  s21_decimal d = {0};
-  bits_set_mantissa(&d, mantissa);
-  bits_set_exponent(&d, exponent);
-  bits_set_sign(&d, sign);
-  return d;
-}
+#include "../../utils/decimal/decimal.h"
 
 // 25.6 -> 25
 START_TEST(test_positive_integer) {

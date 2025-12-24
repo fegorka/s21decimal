@@ -14,5 +14,8 @@ Suite *s21_is_greater_suite(void);
 Suite *s21_is_greater_or_equal_suite(void);
 
 extern Suite *decimal_to_int_s(void);
+extern Suite *int_to_decimal_s(void);
+extern Suite *float_to_decimal_s(void);
+extern Suite *decimal_to_float_s(void);
 
 #endif

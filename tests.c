@@ -11,6 +11,9 @@ int main(void) {
                                 s21_is_greater_suite(),
                                 s21_is_greater_or_equal_suite(),
                                 decimal_to_int_s(),  // Твой тест конвертера
+                                int_to_decimal_s(),
+                                float_to_decimal_s(),
+                                decimal_to_float_s(),
                                 NULL};
 
   for (int i = 0; s21_decimal_suite[i] != NULL; i++) {

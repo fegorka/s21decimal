@@ -59,3 +59,11 @@ int decimal_add_sub(s21_decimal first, s21_decimal second, s21_decimal *res,
   }
   return code;
 }
+
+s21_decimal create_decimal(const uint32_t *mantissa, int exponent, int sign) {
+  s21_decimal d = {0};
+  bits_set_mantissa(&d, mantissa);
+  bits_set_exponent(&d, exponent);
+  bits_set_sign(&d, sign);
+  return d;
+}
