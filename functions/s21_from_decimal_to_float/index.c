@@ -17,7 +17,6 @@ int s21_from_decimal_to_float(s21_decimal src, float *dst) {
   if (sign) {
     *dst *= -1;
   }
-  printf("%.20f ", *dst);
 
   int error = 0;
   return error;

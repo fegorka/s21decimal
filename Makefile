@@ -61,7 +61,7 @@ clean:
 	rm -rf report
 
 style:
-	clang-format -n functions/*/*.c utils/*/*.c functions/*/*.h utils/*/*.h *.c *.h
+	clang-format -n functions/*/*.c utils/*/*.c  utils/*/*.h *.c *.h
 
 clang:
-	clang-format -i functions/*/*.c utils/*/*.c functions/*/*.h utils/*/*.h *.c *.h
+	clang-format -i functions/*/*.c utils/*/*.c  utils/*/*.h *.c *.h
