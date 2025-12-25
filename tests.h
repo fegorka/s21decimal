@@ -12,6 +12,12 @@ Suite *s21_is_less_suite(void);
 Suite *s21_is_less_or_equal_suite(void);
 Suite *s21_is_greater_suite(void);
 Suite *s21_is_greater_or_equal_suite(void);
+Suite *s21_div_suite(void);
+Suite *s21_mul_suite(void);
+Suite *s21_floor_suite(void);
+Suite *s21_negate_suite(void);
+Suite *s21_round_suite(void);
+Suite *s21_truncate_suite(void);
 
 extern Suite *decimal_to_int_s(void);
 extern Suite *int_to_decimal_s(void);
