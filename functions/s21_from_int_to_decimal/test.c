@@ -83,6 +83,17 @@ START_TEST(test_null_src) {
 }
 END_TEST
 
+START_TEST(test_int_min_true) {
+  int num = -2147483648;
+  s21_decimal dst = {0};
+  int error = s21_from_int_to_decimal(num, &dst);
+
+  ck_assert_int_eq(error, 0);
+  ck_assert_int_eq(bits_get_sign(dst), 1);
+  ck_assert_int_eq((uint32_t)dst.bits[0], 2147483648U); // 2^31
+}
+END_TEST
+
 Suite *int_to_decimal_s(void) {
   Suite *s = suite_create("int_to_decimal");
   TCase *tc_core = tcase_create("Core");
@@ -92,6 +103,7 @@ Suite *int_to_decimal_s(void) {
   tcase_add_test(tc_core, test_int_max_integer);
   tcase_add_test(tc_core, test_null_ptr);
   tcase_add_test(tc_core, test_null_src);
+  tcase_add_test(tc_core, test_int_min_true);
   suite_add_tcase(s, tc_core);
   return s;
 }
