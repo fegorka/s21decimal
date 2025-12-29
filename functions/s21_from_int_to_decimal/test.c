@@ -90,7 +90,7 @@ START_TEST(test_int_min_true) {
 
   ck_assert_int_eq(error, 0);
   ck_assert_int_eq(bits_get_sign(dst), 1);
-  ck_assert_int_eq((uint32_t)dst.bits[0], 2147483648U); // 2^31
+  ck_assert_int_eq((uint32_t)dst.bits[0], 2147483648U);  // 2^31
 }
 END_TEST
 
