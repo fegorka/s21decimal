@@ -48,48 +48,52 @@ long long s21_round_to_7_sig_digits(double value, int* final_scale) {
 
 int s21_from_float_to_decimal(float src, s21_decimal* dst) {  // 82.256
   if (!dst) return 1;
-  if (isinf(src) || isnan(src)) return 1;
+  int error = 0;
+
+  if (isinf(src) || isnan(src)) error = 1;
+
   double abs_val = fabs(src);
   if (abs_val != 0.0 && abs_val < 1E-28) {
     *dst = (s21_decimal){0};
-    return 1;
+    error = 1;
   }
-  if (abs_val > 79228162514264337593543950335.0) return 1;
-  if (abs_val == 0) {
-    *dst = (s21_decimal){0};
-    return 0;
+  if (abs_val > 79228162514264337593543950335.0) error = 1;
+
+  if (!error) {
+    if (abs_val == 0) {
+      *dst = (s21_decimal){0};
+    } else {
+      int sign = 0;
+      int scale = 0;
+      uint32_t mantissa[3] = {0};
+      *dst = (s21_decimal){0};
+
+      union {
+        float f;
+        uint32_t u;
+      } conv = {src};
+
+      uint32_t bits = conv.u;
+      sign = (bits >> 31) & 1;
+
+      long long big_mant = s21_round_to_7_sig_digits(abs_val, &scale);
+
+      while (big_mant % 10 == 0 && scale > 0) {
+        big_mant /= 10;
+        scale--;
+      }
+
+      mantissa[0] = (uint32_t)big_mant;
+      mantissa[1] = (uint32_t)(big_mant >> 32);
+      mantissa[2] = 0;
+
+      bits_set_exponent(dst, scale);
+      bits_set_mantissa(dst, mantissa);
+      bits_set_sign(dst, sign);
+    }
+    // printf(" big_mant: %lld, scale: %d, mantissa: {%u, %u, %u}\n", big_mant,
+    // scale, mantissa[0], mantissa[1], mantissa[2]);
   }
-
-  int sign = 0;
-  int scale = 0;
-  int error = 0;
-  uint32_t mantissa[3] = {0};
-  *dst = (s21_decimal){0};
-
-  union {
-    float f;
-    uint32_t u;
-  } conv = {src};
-
-  uint32_t bits = conv.u;
-  sign = (bits >> 31) & 1;
-
-  long long big_mant = s21_round_to_7_sig_digits(abs_val, &scale);
-
-  while (big_mant % 10 == 0 && scale > 0) {
-    big_mant /= 10;
-    scale--;
-  }
-
-  mantissa[0] = (uint32_t)big_mant;
-  mantissa[1] = (uint32_t)(big_mant >> 32);
-  mantissa[2] = 0;
-
-  bits_set_exponent(dst, scale);
-  bits_set_mantissa(dst, mantissa);
-  bits_set_sign(dst, sign);
-  // printf(" big_mant: %lld, scale: %d, mantissa: {%u, %u, %u}\n", big_mant,
-  // scale, mantissa[0], mantissa[1], mantissa[2]);
 
   return error;
 }
