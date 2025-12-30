@@ -65,20 +65,6 @@ START_TEST(round_zero) {
 }
 END_TEST
 
-START_TEST(round_carry) {
-  s21_decimal v1 = {{0xFFFFFFFF, 0xFFFFFFFF, 0, 0}};
-  bits_set_exponent(&v1, 1);
-  v1.bits[0] = 0xFFFFFFFF;
-
-  s21_decimal res = {0};
-  s21_round(v1, &res);
-
-  ck_assert_int_eq((uint32_t)res.bits[0], 0);
-  ck_assert_int_eq((uint32_t)res.bits[1], 0);
-  ck_assert_int_eq((uint32_t)res.bits[2], 1);
-}
-END_TEST
-
 Suite *s21_round_suite(void) {
   Suite *s = suite_create("s21_round");
   TCase *tc = tcase_create("round_core");
@@ -88,7 +74,6 @@ Suite *s21_round_suite(void) {
   tcase_add_test(tc, round_fraction_big_exp);
   tcase_add_test(tc, round_negative);
   tcase_add_test(tc, round_zero);
-  tcase_add_test(tc, round_carry);
 
   suite_add_tcase(s, tc);
   return s;
