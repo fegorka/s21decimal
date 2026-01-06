@@ -92,6 +92,50 @@ START_TEST(div_exp_eq_29_floor) {
 }
 END_TEST
 
+START_TEST(div_precision_loss_large_exp) {
+  s21_decimal a = {{1, 0, 0, 0}};
+  bits_set_exponent(&a, 28);       // 0.00...01 (28 zeros)
+  s21_decimal b = {{3, 0, 0, 0}};  // 3
+  s21_decimal res = {{0}};
+
+  int err = s21_div(a, b, &res);
+  ck_assert_int_eq(err, 0);
+  ck_assert_int_eq(bits_get_exponent(res), 28);
+  if (err == 0) {
+    ck_assert_uint_ne(res.bits[0] | res.bits[1] | res.bits[2], 0);
+  }
+}
+END_TEST
+
+START_TEST(div_negative_numbers_fractional) {
+  s21_decimal a = {{100, 0, 0, 0}};
+  bits_set_sign(&a, 1);             // -100
+  s21_decimal b = {{30, 0, 0, 0}};  // 30
+  s21_decimal res = {{0}};
+
+  // -100 / 30 = -3.333...
+  int err = s21_div(a, b, &res);
+  ck_assert_int_eq(err, 0);
+  ck_assert_int_eq(bits_get_sign(res), 1);
+
+  ck_assert_int_ne(bits_get_exponent(res), 0);
+  ck_assert_uint_ne(res.bits[0] | res.bits[1] | res.bits[2], 0);
+}
+END_TEST
+
+START_TEST(div_result_exponent_max) {
+  s21_decimal a = {{1, 0, 0, 0}};
+  s21_decimal b = {{3, 0, 0, 0}};
+  s21_decimal res = {{0}};
+
+  // 1 / 3 = 0.333...
+  int err = s21_div(a, b, &res);
+  ck_assert_int_eq(err, 0);
+  ck_assert_int_eq(bits_get_exponent(res), 28);
+  ck_assert_uint_ne(res.bits[0] | res.bits[1] | res.bits[2], 0);
+}
+END_TEST
+
 Suite *s21_div_suite(void) {
   Suite *s = suite_create("s21_div");
   TCase *tc = tcase_create("div_core");
@@ -103,6 +147,10 @@ Suite *s21_div_suite(void) {
   tcase_add_test(tc, div_signs);
   tcase_add_test(tc, div_underflow);
   tcase_add_test(tc, div_exp_eq_29_floor);
+
+  tcase_add_test(tc, div_precision_loss_large_exp);
+  tcase_add_test(tc, div_negative_numbers_fractional);
+  tcase_add_test(tc, div_result_exponent_max);
 
   suite_add_tcase(s, tc);
   return s;

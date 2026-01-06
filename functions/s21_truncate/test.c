@@ -66,6 +66,45 @@ START_TEST(truncate_big_exp) {
 }
 END_TEST
 
+START_TEST(truncate_positive_large_exp) {
+  s21_decimal a = {{9876543, 0, 0, 0}};
+  bits_set_exponent(&a, 4);  // 987.6543
+  s21_decimal res = {{0}};
+  int err = s21_truncate(a, &res);
+
+  ck_assert_int_eq(err, 0);
+  ck_assert_int_eq(res.bits[0], 987);
+  ck_assert_int_eq(bits_get_exponent(res), 0);
+  ck_assert_int_eq(bits_get_sign(res), 0);
+}
+END_TEST
+
+START_TEST(truncate_negative_large_exp) {
+  s21_decimal a = {{9876543, 0, 0, 0}};
+  bits_set_exponent(&a, 4);
+  bits_set_sign(&a, 1);  // -987.6543
+  s21_decimal res = {{0}};
+  int err = s21_truncate(a, &res);
+
+  ck_assert_int_eq(err, 0);
+  ck_assert_int_eq(res.bits[0], 987);
+  ck_assert_int_eq(bits_get_exponent(res), 0);
+  ck_assert_int_eq(bits_get_sign(res), 1);
+}
+END_TEST
+
+START_TEST(truncate_decimal_zero_exp) {
+  s21_decimal a = {{123, 0, 0, 0}};
+  s21_decimal res = {{0}};
+  int err = s21_truncate(a, &res);
+
+  ck_assert_int_eq(err, 0);
+  ck_assert_int_eq(res.bits[0], 123);
+  ck_assert_int_eq(bits_get_exponent(res), 0);
+  ck_assert_int_eq(bits_get_sign(res), 0);
+}
+END_TEST
+
 Suite *s21_truncate_suite(void) {
   Suite *s = suite_create("s21_truncate");
   TCase *tc = tcase_create("truncate_core");
@@ -75,6 +114,10 @@ Suite *s21_truncate_suite(void) {
   tcase_add_test(tc, truncate_negative);
   tcase_add_test(tc, truncate_zero);
   tcase_add_test(tc, truncate_big_exp);
+
+  tcase_add_test(tc, truncate_positive_large_exp);
+  tcase_add_test(tc, truncate_negative_large_exp);
+  tcase_add_test(tc, truncate_decimal_zero_exp);
 
   suite_add_tcase(s, tc);
   return s;

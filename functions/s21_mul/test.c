@@ -105,6 +105,41 @@ START_TEST(mul_exp_over_28_scale_down) {
 }
 END_TEST
 
+START_TEST(mul_overflow_large_mantissas) {
+  s21_decimal a = {{0xFFFFFFFF, 0, 0, 0}};  // 2^32 - 1
+  s21_decimal b = {{0xFFFFFFFF, 0, 0, 0}};  // 2^32 - 1
+  s21_decimal res = {{0}};
+  // (2^32-1) * (2^32-1) = 2^64 - 2*2^32 + 1
+  // bits[0] and bits[1] for res
+  int err = s21_mul(a, b, &res);
+
+  ck_assert_int_eq(err, 0);
+  // 0xFFFFFFFE00000001
+  // bits[0] = 0x00000001
+  // bits[1] = 0xFFFFFFFE
+  ck_assert_uint_eq(res.bits[0], 1);
+  ck_assert_uint_eq(res.bits[1], 0xFFFFFFFE);
+  ck_assert_uint_eq(res.bits[2], 0);
+  ck_assert_int_eq(bits_get_exponent(res), 0);
+  ck_assert_int_eq(bits_get_sign(res), 0);
+}
+END_TEST
+
+START_TEST(mul_overflow_with_exponent) {
+  s21_decimal a = {
+      {0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0}};  // max decimal value
+  bits_set_exponent(&a, 10);                     // exp 10
+  s21_decimal b = {{10, 0, 0, 0}};               // value 10
+  s21_decimal res = {{0}};
+
+  // max_decimal * 10
+  int err = s21_mul(a, b, &res);
+
+  // max_decimal * 10 > max_decimal
+  ck_assert_int_eq(err, 1);
+}
+END_TEST
+
 Suite *s21_mul_suite(void) {
   Suite *s = suite_create("s21_mul");
   TCase *tc = tcase_create("mul_core");
@@ -116,6 +151,9 @@ Suite *s21_mul_suite(void) {
   tcase_add_test(tc, mul_signs);
   tcase_add_test(tc, mul_overflow);
   tcase_add_test(tc, mul_exp_over_28_scale_down);
+
+  tcase_add_test(tc, mul_overflow_large_mantissas);
+  tcase_add_test(tc, mul_overflow_with_exponent);
 
   suite_add_tcase(s, tc);
   return s;
