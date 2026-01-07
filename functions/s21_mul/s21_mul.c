@@ -2,21 +2,21 @@
 #include "../../utils/bits/bits.h"
 
 static void multiply_bits(const s21_decimal *value_1,
-                          const s21_decimal *value_2, uint64_t res[5],
-                          uint64_t *remainder);
-static void normalize_exponent(uint64_t res[5], uint64_t *remainder, int *exp);
-static void set_result(s21_decimal *result, const uint64_t res[5], int exp,
+                          const s21_decimal *value_2, uint64_t res[6]);
+static void normalize_exponent(uint64_t res[6], int *exp, int *err);
+static void set_result(s21_decimal *result, const uint64_t res[6], int exp,
                        int sign, int err);
 
 int s21_mul(s21_decimal value_1, s21_decimal value_2, s21_decimal *result) {
   int err = 0;
   int exp = bits_get_exponent(value_1) + bits_get_exponent(value_2);
   int sign = bits_get_sign(value_1) ^ bits_get_sign(value_2);
-  uint64_t remainder = 0;
-  uint64_t res[5] = {0, 0, 0, 0, 0};
-  multiply_bits(&value_1, &value_2, res, &remainder);
-  normalize_exponent(res, &remainder, &exp);
-  if (res[3] > 0 || res[4] > 0) {
+  uint64_t res[6] = {0, 0, 0, 0, 0, 0};
+  multiply_bits(&value_1, &value_2, res);
+  if (exp > 28){
+    normalize_exponent(res, &exp, &err);
+  }
+  if (res[3] > 0 || res[4] > 0 || res[5] > 0) {
     err = 1;
   }
   set_result(result, res, exp, sign, err);
@@ -25,65 +25,43 @@ int s21_mul(s21_decimal value_1, s21_decimal value_2, s21_decimal *result) {
 }
 
 static void multiply_bits(const s21_decimal *value_1,
-                          const s21_decimal *value_2, uint64_t res[5],
-                          uint64_t *remainder) {
-  for (int i = 0; i <= 2; i++) {
-    for (int j = 0; j <= 2; j++) {
-      int k = i + j;
-      if (*remainder) {
-        res[k] += *remainder;
-        *remainder = 0;
-      }
-      uint64_t temp = (uint64_t)value_1->bits[i] * (uint64_t)value_2->bits[j];
-      res[k] += temp;
-      if (res[k] > MAX_INT && *remainder) {
-        *remainder = res[k] >> 32;
-        res[k] = res[k] & 0xFFFFFFFF;
-      } else if (res[k] < MAX_INT && *remainder) {
-        res[k] += *remainder;
-        *remainder = 0;
-      }
-      while (res[k] > MAX_INT) {
-        *remainder = res[k] >> 32;
-        res[k] = res[k] & 0xFFFFFFFF;
-      }
+                          const s21_decimal *value_2, uint64_t res[6]) {
+  for (int i = 0; i < 3; i++) {
+    uint64_t carry = 0;
+    for (int j = 0; j < 3; j++) {
+      uint64_t val1 = (uint64_t)(uint32_t)value_1->bits[i];
+      uint64_t val2 = (uint64_t)(uint32_t)value_2->bits[j];
+      uint64_t temp = res[i + j] + val1 * val2 + carry;
+      res[i + j] = temp & 0xFFFFFFFF;
+      carry = temp >> 32;
     }
+    res[i + 3] += carry;
   }
 }
 
-static void normalize_exponent(uint64_t res[5], uint64_t *remainder, int *exp) {
+static void normalize_exponent(uint64_t res[6], int *exp, int *err) {
   while (*exp > 28) {
     (*exp)--;
-    uint64_t remainder_1 = *remainder;
-    *remainder = 0;
-    for (int i = 2; i >= 0; i--) {
-      uint64_t value = (remainder_1 << 32) | res[i];
-      uint64_t qout = value / 10;
-      while (qout > MAX_INT) {
-        qout -= MAX_INT;
-        if (i == 2) {
-          (*remainder)++;
-        } else {
-          res[i + 1]++;
-        }
-      }
-      remainder_1 = value % 10;
-      res[i] = qout;
+    uint64_t remainder = 0;
+    for (int i = 5; i >= 0; i--) {
+      uint64_t value = (remainder << 32) | res[i];
+      res[i] = value / 10;
+      remainder = value % 10;
     }
+  }
+  if (res[0] == 0 && res[1] == 0 && res[2] == 0 && res[3] == 0 && res[4] == 0 && res[5] == 0){
+    *err= 2;
   }
 }
 
-static void set_result(s21_decimal *result, const uint64_t res[5], int exp,
+static void set_result(s21_decimal *result, const uint64_t res[6], int exp,
                        int sign, int err) {
   if (!err) {
-    if ((res[0] | res[1] | res[2]) != 0) {
-      bits_set_exponent(result, exp);
-    } else {
-      bits_set_exponent(result, 0);
-    }
+    bits_reset(result);
+    result->bits[0] = (int)(res[0] & 0xFFFFFFFF);
+    result->bits[1] = (int)(res[1] & 0xFFFFFFFF);
+    result->bits[2] = (int)(res[2] & 0xFFFFFFFF);
+    bits_set_exponent(result, exp);
     bits_set_sign(result, sign);
-    for (int i = 0; i < 3; i++) {
-      result->bits[i] = (int)(res[i] & BITS_MASK_UNIT);
-    }
   }
 }

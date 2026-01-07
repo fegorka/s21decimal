@@ -118,7 +118,7 @@ START_TEST(mul_overflow_large_mantissas) {
   // bits[0] = 0x00000001
   // bits[1] = 0xFFFFFFFE
   ck_assert_uint_eq(res.bits[0], 1);
-  ck_assert_uint_eq(res.bits[1], 0xFFFFFFFE);
+  ck_assert_uint_eq((unsigned int)res.bits[1], 0xFFFFFFFE);
   ck_assert_uint_eq(res.bits[2], 0);
   ck_assert_int_eq(bits_get_exponent(res), 0);
   ck_assert_int_eq(bits_get_sign(res), 0);
