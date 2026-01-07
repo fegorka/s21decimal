@@ -24,7 +24,7 @@ START_TEST(truncate_fraction) {
 
   ck_assert_int_eq(err, 0);
   ck_assert_int_eq(res.bits[0], 12);
-  ck_assert_int_eq(bits_get_exponent(res), 1);
+  ck_assert_int_eq(bits_get_exponent(res), 0);
 }
 END_TEST
 
@@ -38,6 +38,7 @@ START_TEST(truncate_negative) {
 
   ck_assert_int_eq(err, 0);
   ck_assert_int_eq(res.bits[0], 98);
+  ck_assert_int_eq(bits_get_exponent(res), 0);
   ck_assert_int_eq(bits_get_sign(res), 1);
 }
 END_TEST
@@ -50,6 +51,7 @@ START_TEST(truncate_zero) {
 
   ck_assert_int_eq(err, 0);
   ck_assert_int_eq(res.bits[0], 0);
+  ck_assert_int_eq(bits_get_exponent(res), 0);
 }
 END_TEST
 
@@ -62,7 +64,7 @@ START_TEST(truncate_big_exp) {
 
   ck_assert_int_eq(err, 0);
   ck_assert_int_eq(res.bits[0], 123);
-  ck_assert_int_eq(bits_get_exponent(res), 2);
+  ck_assert_int_eq(bits_get_exponent(res), 0);
 }
 END_TEST
 

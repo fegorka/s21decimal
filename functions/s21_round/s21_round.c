@@ -4,26 +4,27 @@
 int s21_round(s21_decimal value, s21_decimal *result) {
   int err = 0;
   int exp = bits_get_exponent(value);
-  bits_copy(value, result);
+  s21_decimal R;
+  bits_copy(value, &R);
   int round = 0;
   for (int i = 0; i < exp; i++) {
-    round = bits_divide_ten(result);
-  }
-  if (exp > 0) {
-    exp--;
-    bits_set_exponent(result, exp);
+    round = bits_divide_ten(&R);
   }
   if (round >= 5) {
     int flag = 0;
     for (int i = 0; i < 2; i++) {
-      if ((unsigned int)result->bits[i] != MAX_INT && !flag) {
-        result->bits[i] = (unsigned int)result->bits[i] + 1;
+      if ((unsigned int)R.bits[i] != MAX_INT && !flag) {
+        R.bits[i] = (unsigned int)R.bits[i] + 1;
         flag = 1;
       }
     }
     if (!flag) {
       err = 1;
     }
+  }
+  if (!err) {
+    bits_copy(R, result);
+    bits_set_exponent(result, 0);
   }
   return err;
 }

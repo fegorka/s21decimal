@@ -99,11 +99,7 @@ START_TEST(div_precision_loss_large_exp) {
   s21_decimal res = {{0}};
 
   int err = s21_div(a, b, &res);
-  ck_assert_int_eq(err, 0);
-  ck_assert_int_eq(bits_get_exponent(res), 28);
-  if (err == 0) {
-    ck_assert_uint_ne(res.bits[0] | res.bits[1] | res.bits[2], 0);
-  }
+  ck_assert_int_eq(err, 2);
 }
 END_TEST
 

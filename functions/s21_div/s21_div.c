@@ -8,7 +8,7 @@ static int div_update_remainder(s21_decimal *R, int k);
 static void div_main_loop(s21_decimal *N, s21_decimal D, s21_decimal *R,
                           int *exp, int *flag, int *err);
 static void div_handle_exp_29(s21_decimal *N, s21_decimal D, s21_decimal *R,
-                              int *exp, int *err);
+                              int *exp);
 static void div_adjust_negative_exp(s21_decimal *R, int *exp);
 static int div_check_small_result(s21_decimal R, s21_decimal N);
 
@@ -28,7 +28,7 @@ int s21_div(s21_decimal value_1, s21_decimal value_2, s21_decimal *result) {
       div_main_loop(&N, D, &R, &exp, &flag, &err);
     }
     if (!err && exp == 29) {
-      div_handle_exp_29(&N, D, &R, &exp, &err);
+      div_handle_exp_29(&N, D, &R, &exp);
     }
     if (!err && exp < 0) {
       div_adjust_negative_exp(&R, &exp);
@@ -80,13 +80,13 @@ static int div_subtract_while_greater(s21_decimal *N, s21_decimal D) {
 
 static int div_update_remainder(s21_decimal *R, int k) {
   int overflow = 0;
-  uint64_t temp = (uint64_t)R->bits[0] * 10 + k;
+  uint64_t temp = (uint64_t)(uint32_t)R->bits[0] * 10 + k;
   uint64_t carry = temp >> 32;
   R->bits[0] = (uint32_t)temp;
-  temp = (uint64_t)R->bits[1] * 10 + carry;
+  temp = (uint64_t)(uint32_t)R->bits[1] * 10 + carry;
   carry = temp >> 32;
   R->bits[1] = (uint32_t)temp;
-  temp = (uint64_t)R->bits[2] * 10 + carry;
+  temp = (uint64_t)(uint32_t)R->bits[2] * 10 + carry;
   carry = temp >> 32;
   R->bits[2] = (uint32_t)temp;
   if (carry != 0) {
@@ -104,7 +104,7 @@ static void div_main_loop(s21_decimal *N, s21_decimal D, s21_decimal *R,
       int k = div_subtract_while_greater(N, D);
       f = 1;
       if (div_update_remainder(R, k)) {
-        *flag = 1;
+        *err = 1;
       }
     }
     if (!f) {
@@ -115,15 +115,12 @@ static void div_main_loop(s21_decimal *N, s21_decimal D, s21_decimal *R,
 }
 
 static void div_handle_exp_29(s21_decimal *N, s21_decimal D, s21_decimal *R,
-                              int *exp, int *err) {
+                              int *exp) {
   (*exp)--;
   int k = div_subtract_while_greater(N, D);
-  if (k) {
-    if (div_update_remainder(R, k)) {
-      *err = 1;
-    }
-  }
-  if (!(*err)) {
+  if (R->bits[2] == 0 && k >= 5) {
+    div_update_remainder(R, 1);
+  } else {
     s21_decimal T;
     bits_copy(*R, &T);
     bits_set_exponent(&T, 1);
