@@ -1,7 +1,6 @@
 CC = gcc
 CFLAGS = -std=c11 -Wall -Wextra -Werror
 LDFLAGS = -lcheck -lm -lpthread
-
 OS := $(shell uname -s)
 
 ifeq ($(OS),Darwin)
@@ -18,7 +17,7 @@ endif
 
 LIB = s21_decimal.a
 
-.PHONY: all clean test gcov_report style clang rebuild
+.PHONY: all clean test gcov_report style clang cppcheck rebuild 
 
 TEST_SRC = $(wildcard functions/*/test.c) tests.c
 UTILS_SRC = $(wildcard utils/decimal/*.c utils/bits/*.c)
@@ -65,3 +64,6 @@ style:
 
 clang:
 	clang-format -i functions/*/*.c utils/*/*.c  utils/*/*.h *.c *.h
+
+cppcheck:
+	cppcheck --enable=all --std=c11 --suppress=missingIncludeSystem --quiet .
