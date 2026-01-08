@@ -1,9 +1,11 @@
 #include "bits.h"
 
-int bits_get_sign(const s21_decimal num) { return (num.bits[3] >> 31) & 1; }
+int bits_get_sign(const s21_decimal num) {
+  return ((uint32_t)num.bits[3] >> 31) & 1;
+}
 
 int bits_get_exponent(const s21_decimal num) {
-  return (num.bits[3] >> 16) & BITS_MASK_8;
+  return ((uint32_t)num.bits[3] >> 16) & BITS_MASK_8;
 }
 
 void bits_get_mantissa(const s21_decimal num, uint32_t mantissa[3]) {
@@ -19,13 +21,15 @@ void bits_set_mantissa(s21_decimal *num, const uint32_t mantissa[3]) {
 void bits_set_sign(s21_decimal *num, int sign) {
   assert(num && sign >= 0 && sign <= 1);
   num->bits[3] =
-      (num->bits[3] & ~BITS_MASK_SIGN) | ((sign & BITS_MASK_1) << 31);
+      (int)(((uint32_t)num->bits[3] & ~BITS_MASK_SIGN) |
+            ((uint32_t)(sign & BITS_MASK_1) << 31));
 }
 
 void bits_set_exponent(s21_decimal *num, int exponent) {
   assert(num && exponent >= 0 && exponent <= 28);
   num->bits[3] =
-      (num->bits[3] & BITS_MASK_EXPONENT) | ((exponent & BITS_MASK_8) << 16);
+      (int)(((uint32_t)num->bits[3] & BITS_MASK_EXPONENT) |
+            ((uint32_t)(exponent & BITS_MASK_8) << 16));
 }
 
 bool bits_multiply_ten(s21_decimal *num) {
