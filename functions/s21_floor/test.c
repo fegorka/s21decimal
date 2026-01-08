@@ -103,6 +103,22 @@ START_TEST(floor_zero_with_exp) {
 }
 END_TEST
 
+START_TEST(floor_negative_loss_precision) {
+  s21_decimal a = {{12005, 0, 0, 0}};
+  bits_set_exponent(&a, 3);  // 12.005
+  bits_set_sign(&a, 1);      // -12.005
+  s21_decimal res = {{0}};
+
+  // floor(-12.005) => -13
+  int err = s21_floor(a, &res);
+
+  ck_assert_int_eq(err, 0);
+  ck_assert_int_eq(bits_get_sign(res), 1);
+  ck_assert_int_eq(res.bits[0], 13);
+  ck_assert_int_eq(bits_get_exponent(res), 0);
+}
+END_TEST
+
 Suite *s21_floor_suite(void) {
   Suite *s = suite_create("s21_floor");
   TCase *tc = tcase_create("floor_core");
@@ -116,6 +132,8 @@ Suite *s21_floor_suite(void) {
   tcase_add_test(tc, floor_positive_fraction_multi_exp);
   tcase_add_test(tc, floor_zero_with_exp);
   tcase_add_test(tc, floor_negative_fraction_multi_exp);
+
+  tcase_add_test(tc, floor_negative_loss_precision);
 
   suite_add_tcase(s, tc);
   return s;
