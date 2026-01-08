@@ -140,6 +140,29 @@ START_TEST(mul_overflow_with_exponent) {
 }
 END_TEST
 
+START_TEST(mul_check_rounding_logic) {
+  // 4 * 10^-14
+  s21_decimal a = {{4, 0, 0, 0}};
+  bits_set_exponent(&a, 14);
+
+  // 4 * 10^-15
+  s21_decimal b = {{4, 0, 0, 0}};
+  bits_set_exponent(&b, 15);
+
+  s21_decimal res = {{0}};
+
+  // wait for 16 * 10^-29 -> (div 10) -> 1.6 * 10^-28
+  // round -> 2 * 10^-28
+  int err = s21_mul(a, b, &res);
+
+  ck_assert_int_eq(err, 0);
+
+  // if no round -> 1   if round -> 2
+  ck_assert_int_eq(res.bits[0], 2);
+  ck_assert_int_eq(bits_get_exponent(res), 28);
+}
+END_TEST
+
 Suite *s21_mul_suite(void) {
   Suite *s = suite_create("s21_mul");
   TCase *tc = tcase_create("mul_core");
@@ -154,6 +177,8 @@ Suite *s21_mul_suite(void) {
 
   tcase_add_test(tc, mul_overflow_large_mantissas);
   tcase_add_test(tc, mul_overflow_with_exponent);
+
+  tcase_add_test(tc, mul_check_rounding_logic);
 
   suite_add_tcase(s, tc);
   return s;
