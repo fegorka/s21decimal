@@ -6,8 +6,8 @@
 #include "../../s21_decimal.h"
 #include "../../utils/decimal/decimal.h"
 
-long long s21_round_to_7_sig_digits(double value, int* final_scale) {
-  long long result = 0;
+uint64_t s21_round_to_7_sig_digits(double value, int* final_scale) {
+  uint64_t result = 0;
   double abs_val = fabs(value);
   int log10_val = (int)floor(log10(abs_val));
   int scale;
@@ -21,9 +21,9 @@ long long s21_round_to_7_sig_digits(double value, int* final_scale) {
     scaled = abs_val * pow(10.0, scale);
   }
 
-  long long int_part = (long long)floor(scaled);
+  uint64_t int_part = (uint64_t)floor(scaled);
   double frac_part = scaled - int_part;
-  long long rounded;
+  uint64_t rounded;
 
   if (frac_part < 0.5) {
     rounded = int_part;
@@ -76,7 +76,7 @@ int s21_from_float_to_decimal(float src, s21_decimal* dst) {  // 82.256
       uint32_t bits = conv.u;
       sign = (bits >> 31) & 1;
 
-      long long big_mant = s21_round_to_7_sig_digits(abs_val, &scale);
+      uint64_t big_mant = s21_round_to_7_sig_digits(abs_val, &scale);
 
       while (big_mant % 10 == 0 && scale > 0) {
         big_mant /= 10;
