@@ -13,7 +13,7 @@ int s21_mul(s21_decimal value_1, s21_decimal value_2, s21_decimal *result) {
   int sign = bits_get_sign(value_1) ^ bits_get_sign(value_2);
   uint64_t res[6] = {0, 0, 0, 0, 0, 0};
   multiply_bits(&value_1, &value_2, res);
-  if (exp > 28){
+  if (exp > 28) {
     normalize_exponent(res, &exp, &err);
   }
   if (res[3] > 0 || res[4] > 0 || res[5] > 0) {
@@ -50,8 +50,9 @@ static void normalize_exponent(uint64_t res[6], int *exp, int *err) {
       remainder = value % 10;
     }
   }
-  if (res[0] == 0 && res[1] == 0 && res[2] == 0 && res[3] == 0 && res[4] == 0 && res[5] == 0){
-    *err= 2;
+  if (res[0] == 0 && res[1] == 0 && res[2] == 0 && res[3] == 0 && res[4] == 0 &&
+      res[5] == 0) {
+    *err = 2;
   }
   if (remainder >= 5) {
     int flag = 0;
@@ -61,7 +62,7 @@ static void normalize_exponent(uint64_t res[6], int *exp, int *err) {
         flag = 1;
       }
     }
-  } 
+  }
 }
 
 static void set_result(s21_decimal *result, const uint64_t res[6], int exp,

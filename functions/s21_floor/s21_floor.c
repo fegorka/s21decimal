@@ -9,7 +9,7 @@ int s21_floor(s21_decimal value, s21_decimal *result) {
   int round = 0;
   for (int i = 0; i < exp; i++) {
     int current_rem = bits_divide_ten(&R);
-    if (current_rem){
+    if (current_rem) {
       round = current_rem;
     }
   }
@@ -17,20 +17,20 @@ int s21_floor(s21_decimal value, s21_decimal *result) {
     bits_set_exponent(result, 0);
   }
   if (bits_get_sign(value) && round) {
-      int flag = 0;
-      for (int i = 0; i < 2; i++) {
-        if ((unsigned int)R.bits[i] != MAX_INT && !flag) {
-          R.bits[i] = (unsigned int)R.bits[i] + 1;
-          flag = 1;
-        }
-      }
-      if (!flag) {
-        err = 1;
+    int flag = 0;
+    for (int i = 0; i < 2; i++) {
+      if ((unsigned int)R.bits[i] != MAX_INT && !flag) {
+        R.bits[i] = (unsigned int)R.bits[i] + 1;
+        flag = 1;
       }
     }
-    if (!err) {
-      bits_copy(R, result);
-      bits_set_exponent(result, 0);
+    if (!flag) {
+      err = 1;
     }
-    return err;
   }
+  if (!err) {
+    bits_copy(R, result);
+    bits_set_exponent(result, 0);
+  }
+  return err;
+}
